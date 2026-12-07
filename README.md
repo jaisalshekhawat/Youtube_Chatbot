@@ -36,6 +36,7 @@ A Retrieval-Augmented Generation (RAG) application that lets you chat with any Y
 ## Project Structure
 
 ```
+```
 youtube-rag-chatbot/
 ├── app.py              # Streamlit UI
 ├── rag.py              # RAG pipeline (YouTubeRAG class)
@@ -57,6 +58,9 @@ youtube-rag-chatbot/
 4. Each chunk is embedded using Gemini embeddings.
 5. Embeddings are stored in a FAISS vector database.
 6. User asks a question.
+7. The retriever finds the most relevant chunks using MMR.
+8. The retrieved context and question are inserted into a prompt template.
+9. Gemini generates an answer based only on that context.
 7. The retriever finds the most relevant chunks using MMR.
 8. The retrieved context and question are inserted into a prompt template.
 9. Gemini generates an answer based only on that context.

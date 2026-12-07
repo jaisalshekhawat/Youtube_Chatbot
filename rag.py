@@ -1,25 +1,20 @@
-from youtube_transcript_api import (
-    YouTubeTranscriptApi,
-    TranscriptsDisabled,
-)
+from youtube_transcript_api import YouTubeTranscriptApi
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from langchain_huggingface import (
-    HuggingFaceEmbeddings,
-    HuggingFacePipeline
+from langchain_google_genai import (
+    ChatGoogleGenerativeAI,
+    GoogleGenerativeAIEmbeddings,
 )
 
 from langchain_community.vectorstores import FAISS
-
-from transformers import pipeline
 
 from langchain_core.prompts import PromptTemplate
 
 from langchain_core.runnables import (
     RunnableParallel,
     RunnablePassthrough,
-    RunnableLambda
+    RunnableLambda,
 )
 
 from langchain_core.output_parsers import StrOutputParser
@@ -31,49 +26,54 @@ class YouTubeRAG:
 
     def __init__(self):
 
+        if not config.GEMINI_API_KEY:
+            raise ValueError("GEMINI_API_KEY is missing. Add it to your .env file.")
+
         self.vector_store = None
         self.retriever = None
         self.main_chain = None
 
         print("Loading Embedding Model...")
 
-        self.embeddings = HuggingFaceEmbeddings(
-            model_name=config.EMBEDDING_MODEL
+        self.embeddings = GoogleGenerativeAIEmbeddings(
+            model=config.EMBEDDING_MODEL,
+            google_api_key=config.GEMINI_API_KEY,
         )
 
         print("Loading LLM...")
 
-        pipe = pipeline(
-            task="text-generation",
+        self.llm = ChatGoogleGenerativeAI(
             model=config.LLM_MODEL,
-            max_new_tokens=config.MAX_NEW_TOKENS,
             temperature=config.TEMPERATURE,
-            do_sample=False,
-            return_full_text=False,
+            max_output_tokens=config.MAX_NEW_TOKENS,
+            google_api_key=config.GEMINI_API_KEY,
         )
-
-        self.llm = HuggingFacePipeline(pipeline=pipe)
 
         self.prompt = PromptTemplate(
             input_variables=["context", "question"],
             template="""
-You are a helpful assistant.
+                You are a intelligent helpful assistant answering questions about Youtube video.
 
-Answer ONLY from the provided context.
+                Answer ONLY from the provided context.
 
-If the answer is not present, reply:
+            IMPORTANT:
+            - Give a natural, complete answer in human language.
+            - Do NOT simply copy or repeat the transcript.
+            - Summarize and synthesize the relevant information.
+            - Be clear and concise.
+            - Do not mention "chunks", "retrieved context", or the RAG system.
+            - If the answer cannot be found in the context, say exactly:
+            "I don't know based on the provided transcript."
 
-"I don't know based on the provided context."
+                Context:
+                {context}
 
-Context:
-{context}
+                Question:
+                {question}
 
-Question:
-{question}
-
-Answer:
-"""
-        )
+                Natural Answer:
+                """
+            )
 
     ###################################################################
 

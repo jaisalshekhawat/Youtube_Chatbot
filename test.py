@@ -1,9 +1,16 @@
-from rag import YouTubeRAG
+import os
+from dotenv import load_dotenv
+from google import genai
 
-rag = YouTubeRAG()
+load_dotenv()
 
-rag.load_video("https://www.youtube.com/watch?v=jr0k_fOR1b0")
+client = genai.Client(
+    api_key=os.getenv("GEMINI_API_KEY")
+)
 
-answer, docs = rag.ask("What is income tax?")
+response = client.models.generate_content(
+    model="gemini-3.6-flash",
+    contents="Explain RAG in two sentences."
+)
 
-print(answer)
+print(response.text)

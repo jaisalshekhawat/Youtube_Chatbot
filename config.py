@@ -1,10 +1,16 @@
 # config.py
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
 # Embedding Model
-EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+EMBEDDING_MODEL = "gemini-embedding-2"
 
-# HuggingFace LLM
-LLM_MODEL = "Qwen/Qwen2.5-1.5B"
+# Gemini LLM
+LLM_MODEL = "gemini-3.6-flash"
 
 # Text Splitter
 CHUNK_SIZE = 1000
